@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.myhalaldetector.HalalDetectorApp
 import com.example.myhalaldetector.ui.auth.LoginViewModel
 import com.example.myhalaldetector.ui.auth.RegisterViewModel
+import com.example.myhalaldetector.ui.avoided.AvoidedViewModel
 import com.example.myhalaldetector.ui.onboarding.OnboardingViewModel
 import com.example.myhalaldetector.ui.profile.ProfileViewModel
 import com.example.myhalaldetector.ui.splash.SplashViewModel
@@ -22,6 +23,7 @@ object AppViewModelProvider {
         initializer { LoginViewModel(app().container.authRepository) }
         initializer { RegisterViewModel(app().container.authRepository) }
         initializer { ProfileViewModel(app().container.authRepository, app().container.sessionManager) }
+        initializer { AvoidedViewModel(app().container.avoidedRepository) }
     }
 }
 

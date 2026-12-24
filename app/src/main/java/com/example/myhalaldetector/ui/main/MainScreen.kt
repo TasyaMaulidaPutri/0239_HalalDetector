@@ -27,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.myhalaldetector.ui.avoided.AvoidedScreen
 import com.example.myhalaldetector.ui.components.ComingSoon
 import com.example.myhalaldetector.ui.home.HomeScreen
 import com.example.myhalaldetector.ui.navigation.Routes
@@ -88,7 +89,7 @@ fun MainScreen(onLoggedOut: () -> Unit) {
             // Menu di bawah ini diisi di tahap berikutnya
             composable(Routes.HISTORY) { ComingSoon("Riwayat Scan", Icons.Filled.History) }
             composable(Routes.FAVORITES) { ComingSoon("Favorit", Icons.Filled.Favorite) }
-            composable(Routes.AVOIDED) { ComingSoon("Bahan Dihindari", Icons.Filled.NoFood) }
+            composable(Routes.AVOIDED) { AvoidedScreen() }
             composable(Routes.PROFILE) { ProfileScreen(onLoggedOut = onLoggedOut) }
         }
     }
