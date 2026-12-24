@@ -11,12 +11,14 @@ android {
 
     defaultConfig {
         applicationId = "com.example.myhalaldetector"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
-        // Alamat backend. 10.0.2.2 = "localhost" laptop bila dijalankan dari emulator.
-        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000/\"")
+        // Alamat backend lokal (pengembangan, sesuai SRS 4.4).
+        // Pakai "http://localhost:3000/" + adb reverse tcp:3000 tcp:3000
+        // atau "http://10.0.2.2:3000/" (jalur bawaan emulator).
+        buildConfigField("String", "API_BASE_URL", "\"http://localhost:3000/\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
