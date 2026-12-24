@@ -26,7 +26,7 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun HalalDetectorTheme(
+fun MyHalalDetectorTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
