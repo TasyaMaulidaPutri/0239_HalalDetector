@@ -7,6 +7,7 @@ import com.example.myhalaldetector.data.remote.ApiService
 import com.example.myhalaldetector.data.remote.AuthInterceptor
 import com.example.myhalaldetector.data.remote.TokenAuthenticator
 import com.example.myhalaldetector.data.repository.AuthRepository
+import com.example.myhalaldetector.data.repository.AvoidedRepository
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -51,4 +52,5 @@ class AppContainer(context: Context) {
     val apiService: ApiService = retrofit(okHttpClient).create(ApiService::class.java)
 
     val authRepository = AuthRepository(apiService, sessionManager)
+    val avoidedRepository = AvoidedRepository(apiService)
 }
