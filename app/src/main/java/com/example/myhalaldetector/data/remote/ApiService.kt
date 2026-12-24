@@ -1,5 +1,8 @@
 package com.example.myhalaldetector.data.remote
 
+import com.example.myhalaldetector.data.remote.dto.AvoidedDto
+import com.example.myhalaldetector.data.remote.dto.AvoidedRequest
+import com.example.myhalaldetector.data.remote.dto.AvoidedUpdateRequest
 import com.example.myhalaldetector.data.remote.dto.ApiResponse
 import com.example.myhalaldetector.data.remote.dto.LoginDto
 import com.example.myhalaldetector.data.remote.dto.LoginRequest
@@ -11,6 +14,11 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.DELETE
+import retrofit2.http.PATCH
+import retrofit2.http.Path
+import retrofit2.http.Query
+
 
 /** Daftar endpoint backend Halal Detector (lihat README repo API). */
 interface ApiService {
@@ -30,4 +38,24 @@ interface ApiService {
 
     @GET("auth/me")
     suspend fun me(): Response<ApiResponse<UserDto>>
+
+    // ---------- Bahan Dihindari ----------
+    @GET("avoided-ingredients")
+    suspend fun getAvoided(
+        @Query("search") search: String?,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): Response<ApiResponse<List<AvoidedDto>>>
+
+    @POST("avoided-ingredients")
+    suspend fun addAvoided(@Body body: AvoidedRequest): Response<ApiResponse<AvoidedDto>>
+
+    @PATCH("avoided-ingredients/{id}")
+    suspend fun updateAvoided(
+        @Path("id") id: Int,
+        @Body body: AvoidedUpdateRequest,
+    ): Response<ApiResponse<AvoidedDto>>
+
+    @DELETE("avoided-ingredients/{id}")
+    suspend fun deleteAvoided(@Path("id") id: Int): Response<ApiResponse<Any>>
 }
