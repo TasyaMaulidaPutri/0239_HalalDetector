@@ -7,6 +7,9 @@ package com.example.myhalaldetector.util
 object Validator {
     private val NAME = Regex("^[\\p{L}][\\p{L}\\s.'-]*$")
     private val EMAIL = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+    private val INGREDIENT = Regex("^[\\p{L}\\p{M}\\p{N}][\\p{L}\\p{M}\\p{N}\\s.,'()-]*$")
+    private val FREE_TEXT = Regex("^[\\p{L}\\p{M}\\p{N}\\s.,:;!?'\"()\\[\\]/%&+=*#@_-]*$")
+
 
     fun name(value: String): String? = when {
         value.isBlank() -> "Nama wajib diisi"
@@ -31,6 +34,19 @@ object Validator {
     fun confirmPassword(password: String, confirm: String): String? = when {
         confirm.isEmpty() -> "Konfirmasi password wajib diisi"
         confirm != password -> "Konfirmasi password tidak sama"
+        else -> null
+    }
+
+    fun ingredientName(value: String): String? = when {
+        value.isBlank() -> "Nama bahan wajib diisi"
+        value.trim().length > 150 -> "Nama bahan maksimal 150 karakter"
+        !INGREDIENT.matches(value.trim()) -> "Nama bahan hanya boleh berisi huruf, angka, spasi, dan tanda . , ' ( ) -"
+        else -> null
+    }
+
+    fun note(value: String): String? = when {
+        value.trim().length > 2000 -> "Catatan maksimal 2000 karakter"
+        !FREE_TEXT.matches(value.trim()) -> "Catatan mengandung karakter yang tidak diizinkan (emoji atau simbol seperti < > { })"
         else -> null
     }
 }
