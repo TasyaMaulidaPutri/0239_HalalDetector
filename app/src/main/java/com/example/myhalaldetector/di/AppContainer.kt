@@ -13,6 +13,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+import com.example.myhalaldetector.data.local.ImageStorage
 
 /**
  * Tempat membuat semua dependency (dependency injection manual).
@@ -21,6 +22,7 @@ import java.util.concurrent.TimeUnit
 class AppContainer(context: Context) {
 
     val sessionManager = SessionManager(context)
+    val imageStorage = ImageStorage(context)
 
     private val logging = HttpLoggingInterceptor().apply {
         level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
