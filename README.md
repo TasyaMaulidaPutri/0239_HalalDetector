@@ -16,8 +16,8 @@ oleh backend menggunakan **Gemini**. Pengguna juga bisa mengatur daftar bahan ya
 | Register & Login (JWT + refresh token) | ✅ Selesai |
 | Profil & Logout | ✅ Selesai |
 | Bahan Dihindari (tambah, lihat, ubah, hapus, cari, aktif/nonaktif) | ✅ Selesai |
-| Scan Komposisi (kamera/galeri + ML Kit OCR) | 🚧 Dikerjakan |
-| Analisis Kehalalan (Gemini via backend) | ⏳ Belum |
+| Scan Komposisi (kamera/galeri + ML Kit OCR) | ✅ Selesai |
+| Analisis Kehalalan (Gemini via backend) | ✅ Selesai |
 | Riwayat Scan | ⏳ Belum |
 | Favorit | ⏳ Belum |
 
