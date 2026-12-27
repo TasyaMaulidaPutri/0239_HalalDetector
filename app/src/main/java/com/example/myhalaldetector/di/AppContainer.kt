@@ -15,6 +15,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import com.example.myhalaldetector.data.local.ImageStorage
 import com.example.myhalaldetector.data.ocr.TextRecognizerHelper
+import com.example.myhalaldetector.data.repository.ScanRepository
 
 /**
  * Tempat membuat semua dependency (dependency injection manual).
@@ -57,4 +58,5 @@ class AppContainer(context: Context) {
 
     val authRepository = AuthRepository(apiService, sessionManager)
     val avoidedRepository = AvoidedRepository(apiService)
+    val scanRepository = ScanRepository(apiService)
 }
