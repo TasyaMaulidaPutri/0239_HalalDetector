@@ -1,5 +1,9 @@
 package com.example.myhalaldetector.ui.scan
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -37,6 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +62,25 @@ fun ScanScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val context = LocalContext.current
+
+    // REQ-SCAN-2: status izin kamera
+    var hasCameraPermission by remember { mutableStateOf(isCameraGranted(context)) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        hasCameraPermission = isCameraGranted(context) // periksa ulang setelah dijawab
+        permissionDenied = !granted
+    }
+    val requestCameraPermission = { permissionLauncher.launch(Manifest.permission.CAMERA) }
+    val openAppSettings = {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+        )
+    }
+    LaunchedEffect(Unit) {
+        if (!hasCameraPermission) requestCameraPermission()
+    }
+
     // Kamera: hasil foto langsung ditulis ke file yang disiapkan ViewModel
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         viewModel.onCameraResult(success)
@@ -63,7 +89,16 @@ fun ScanScreen(
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onGalleryPicked(uri)
     }
-    val openCamera = { cameraLauncher.launch(viewModel.createCameraTarget()) }
+
+    // Selalu cek izin dulu sebelum membuka kamera, agar tidak crash bila izin dicabut
+    val openCamera = {
+        if (isCameraGranted(context)) {
+            cameraLauncher.launch(viewModel.createCameraTarget())
+        } else {
+            hasCameraPermission = false
+            requestCameraPermission()
+        }
+    }
     val openGallery = {
         galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
@@ -95,7 +130,15 @@ fun ScanScreen(
             Spacer(Modifier.height(12.dp))
 
             when (state.step) {
-                ScanStep.PICK -> PickPhotoContent(onCamera = openCamera, onGallery = openGallery)
+                ScanStep.PICK -> if (hasCameraPermission) {
+                    PickPhotoContent(onCamera = openCamera, onGallery = openGallery)
+                } else {
+                    CameraPermissionContent(
+                        denied = permissionDenied,
+                        onRequest = requestCameraPermission,
+                        onOpenSettings = openAppSettings,
+                    )
+                }
 
                 ScanStep.READING -> LoadingContent(state.imagePath, "Membaca teks komposisi...")
 
@@ -121,15 +164,24 @@ fun ScanScreen(
                             result = result,
                             productName = state.productName,
                             brand = state.brand,
+                            category = state.category,
                             productNameError = state.productNameError,
                             brandError = state.brandError,
+                            categoryError = state.categoryError,
                             isSaving = state.isSaving,
                             isSaved = state.isSaved,
+                            avoidedAdded = state.avoidedAdded,
+                            avoidTarget = state.avoidTarget,
+                            isAddingAvoided = state.isAddingAvoided,
                             onProductNameChange = viewModel::onProductNameChange,
                             onBrandChange = viewModel::onBrandChange,
+                            onCategoryChange = viewModel::onCategoryChange,
                             onSave = viewModel::save,
                             onEditText = viewModel::backToEdit,
                             onScanAgain = viewModel::scanAgain,
+                            onAvoidClick = viewModel::askAvoid,
+                            onConfirmAvoid = viewModel::confirmAvoid,
+                            onCancelAvoid = viewModel::cancelAvoid,
                         )
                     }
                 }
