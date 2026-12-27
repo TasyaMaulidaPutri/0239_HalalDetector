@@ -16,4 +16,6 @@ object Routes {
     const val FAVORITES = "favorites"
     const val AVOIDED = "avoided"
     const val PROFILE = "profile"
+    // Halaman di luar tab
+    const val SCAN = "scan"
 }
