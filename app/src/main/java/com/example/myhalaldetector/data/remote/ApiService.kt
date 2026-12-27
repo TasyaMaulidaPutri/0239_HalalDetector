@@ -18,6 +18,10 @@ import retrofit2.http.DELETE
 import retrofit2.http.PATCH
 import retrofit2.http.Path
 import retrofit2.http.Query
+import com.example.myhalaldetector.data.remote.dto.AnalyzeRequest
+import com.example.myhalaldetector.data.remote.dto.AnalyzeResultDto
+import com.example.myhalaldetector.data.remote.dto.CreateScanRequest
+import com.example.myhalaldetector.data.remote.dto.ScanDto
 
 
 /** Daftar endpoint backend Halal Detector (lihat README repo API). */
@@ -58,4 +62,11 @@ interface ApiService {
 
     @DELETE("avoided-ingredients/{id}")
     suspend fun deleteAvoided(@Path("id") id: Int): Response<ApiResponse<Any>>
+
+    // ---------- Scan ----------
+    @POST("analyze")
+    suspend fun analyze(@Body body: AnalyzeRequest): Response<ApiResponse<AnalyzeResultDto>>
+
+    @POST("scans")
+    suspend fun createScan(@Body body: CreateScanRequest): Response<ApiResponse<ScanDto>>
 }
