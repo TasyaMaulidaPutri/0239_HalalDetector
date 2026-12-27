@@ -32,6 +32,7 @@ import com.example.myhalaldetector.ui.components.ComingSoon
 import com.example.myhalaldetector.ui.home.HomeScreen
 import com.example.myhalaldetector.ui.navigation.Routes
 import com.example.myhalaldetector.ui.profile.ProfileScreen
+import com.example.myhalaldetector.ui.scan.ScanScreen
 
 private data class BottomItem(
     val route: String,
@@ -83,6 +84,7 @@ fun MainScreen(onLoggedOut: () -> Unit) {
         ) {
             composable(Routes.HOME) {
                 HomeScreen(
+                    onOpenScan = { navController.navigate(Routes.SCAN) { launchSingleTop = true } },
                     onOpenAvoided = { navController.navigate(Routes.AVOIDED) { launchSingleTop = true } },
                 )
             }
@@ -91,6 +93,7 @@ fun MainScreen(onLoggedOut: () -> Unit) {
             composable(Routes.FAVORITES) { ComingSoon("Favorit", Icons.Filled.Favorite) }
             composable(Routes.AVOIDED) { AvoidedScreen() }
             composable(Routes.PROFILE) { ProfileScreen(onLoggedOut = onLoggedOut) }
+            composable(Routes.SCAN) { ScanScreen(onBack = { navController.popBackStack() }) }
         }
     }
 }

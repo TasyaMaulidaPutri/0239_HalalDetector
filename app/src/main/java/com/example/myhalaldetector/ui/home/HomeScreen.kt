@@ -43,6 +43,7 @@ import com.example.myhalaldetector.ui.theme.StatusUnknown
 
 @Composable
 fun HomeScreen(
+    onOpenScan: () -> Unit,
     onOpenAvoided: () -> Unit,
     // Memakai ProfileViewModel hanya untuk mengambil nama pengguna dari sesi
     profileViewModel: ProfileViewModel = viewModel(factory = AppViewModelProvider.Factory),
@@ -83,14 +84,13 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(16.dp))
                 Button(
-                    onClick = { /* Tahap Scan: buka halaman Scan */ },
-                    enabled = false,
+                    onClick = onOpenScan,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.onPrimary,
                         contentColor = MaterialTheme.colorScheme.primary,
                     ),
                 ) {
-                    Text("Mulai Scan (segera)")
+                    Text("Mulai Scan")
                 }
             }
         }
