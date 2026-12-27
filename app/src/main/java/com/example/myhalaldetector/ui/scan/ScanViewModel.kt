@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.myhalaldetector.data.local.ImageStorage
 import com.example.myhalaldetector.data.ocr.TextRecognizerHelper
 import com.example.myhalaldetector.data.remote.dto.AnalyzeResultDto
+import com.example.myhalaldetector.data.remote.dto.IngredientResultDto
+import com.example.myhalaldetector.data.repository.AvoidedRepository
 import com.example.myhalaldetector.data.repository.ScanRepository
+import com.example.myhalaldetector.util.CompositionExtractor
 import com.example.myhalaldetector.util.Resource
 import com.example.myhalaldetector.util.Validator
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,12 +29,19 @@ data class ScanUiState(
     val ocrText: String = "",
     val ocrTextError: String? = null,
     val result: AnalyzeResultDto? = null,
+    // Form simpan ke riwayat (SRS 3.2.2 langkah 10)
     val productName: String = "",
     val brand: String = "",
+    val category: String = "",
     val productNameError: String? = null,
     val brandError: String? = null,
+    val categoryError: String? = null,
     val isSaving: Boolean = false,
     val isSaved: Boolean = false,
+    // "Hindari bahan ini" (REQ-SCAN-18)
+    val avoidTarget: IngredientResultDto? = null,
+    val isAddingAvoided: Boolean = false,
+    val avoidedAdded: Set<String> = emptySet(),
     val message: String? = null, // pesan sekali tampil (snackbar)
 )
 
@@ -41,6 +51,7 @@ data class ScanUiState(
  */
 class ScanViewModel(
     private val scanRepository: ScanRepository,
+    private val avoidedRepository: AvoidedRepository,
     private val imageStorage: ImageStorage,
     private val textRecognizer: TextRecognizerHelper,
 ) : ViewModel() {
@@ -90,7 +101,7 @@ class ScanViewModel(
         _uiState.value = ScanUiState(step = ScanStep.READING, imagePath = file.absolutePath)
         viewModelScope.launch {
             val text = try {
-                textRecognizer.recognize(Uri.fromFile(file)).trim()
+                CompositionExtractor.extract(textRecognizer.recognize(Uri.fromFile(file)))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -142,6 +153,33 @@ class ScanViewModel(
     /** Kembali ke langkah ubah teks dari halaman hasil. */
     fun backToEdit() = _uiState.update { it.copy(step = ScanStep.EDIT, result = null) }
 
+    // ---------- Hindari bahan ini (REQ-SCAN-18, 19) ----------
+
+    fun askAvoid(item: IngredientResultDto) = _uiState.update { it.copy(avoidTarget = item) }
+
+    fun cancelAvoid() = _uiState.update { it.copy(avoidTarget = null) }
+
+    fun confirmAvoid(reason: String) {
+        val target = _uiState.value.avoidTarget ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isAddingAvoided = true) }
+            when (val result = avoidedRepository.add(target.ingredientName, reason, "")) {
+                is Resource.Success -> _uiState.update {
+                    it.copy(
+                        isAddingAvoided = false,
+                        avoidTarget = null,
+                        avoidedAdded = it.avoidedAdded + target.ingredientName,
+                        // Hanya berlaku untuk scan berikutnya, hasil sekarang tidak berubah (REQ-SCAN-19)
+                        message = "\"${target.ingredientName}\" ditambahkan ke Bahan Dihindari. Berlaku untuk scan berikutnya.",
+                    )
+                }
+                is Resource.Error -> _uiState.update {
+                    it.copy(isAddingAvoided = false, avoidTarget = null, message = result.message)
+                }
+            }
+        }
+    }
+
     // ---------- Simpan ke riwayat ----------
 
     fun onProductNameChange(value: String) =
@@ -149,6 +187,9 @@ class ScanViewModel(
 
     fun onBrandChange(value: String) =
         _uiState.update { it.copy(brand = value, brandError = null) }
+
+    fun onCategoryChange(value: String) =
+        _uiState.update { it.copy(category = value, categoryError = null) }
 
     fun save() {
         val state = _uiState.value
@@ -158,15 +199,20 @@ class ScanViewModel(
 
         val productNameError = Validator.optionalProductText(state.productName, "Nama produk", 150)
         val brandError = Validator.optionalProductText(state.brand, "Merek", 100)
-        if (productNameError != null || brandError != null) {
-            _uiState.update { it.copy(productNameError = productNameError, brandError = brandError) }
+        val categoryError = Validator.optionalProductText(state.category, "Kategori", 100)
+        if (productNameError != null || brandError != null || categoryError != null) {
+            _uiState.update {
+                it.copy(productNameError = productNameError, brandError = brandError, categoryError = categoryError)
+            }
             return
         }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
             when (
-                val saved = scanRepository.saveScan(imagePath, state.ocrText, state.productName, state.brand, result)
+                val saved = scanRepository.saveScan(
+                    imagePath, state.ocrText, state.productName, state.brand, state.category, result,
+                )
             ) {
                 is Resource.Success -> _uiState.update {
                     it.copy(isSaving = false, isSaved = true, message = "Hasil scan tersimpan di Riwayat")
@@ -177,6 +223,7 @@ class ScanViewModel(
                         message = saved.message,
                         productNameError = saved.fieldErrors["product_name"],
                         brandError = saved.fieldErrors["brand"],
+                        categoryError = saved.fieldErrors["category"],
                     )
                 }
             }
