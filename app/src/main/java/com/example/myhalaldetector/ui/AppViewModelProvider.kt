@@ -10,6 +10,7 @@ import com.example.myhalaldetector.ui.auth.RegisterViewModel
 import com.example.myhalaldetector.ui.avoided.AvoidedViewModel
 import com.example.myhalaldetector.ui.onboarding.OnboardingViewModel
 import com.example.myhalaldetector.ui.profile.ProfileViewModel
+import com.example.myhalaldetector.ui.scan.ScanViewModel
 import com.example.myhalaldetector.ui.splash.SplashViewModel
 
 /**
@@ -24,6 +25,13 @@ object AppViewModelProvider {
         initializer { RegisterViewModel(app().container.authRepository) }
         initializer { ProfileViewModel(app().container.authRepository, app().container.sessionManager) }
         initializer { AvoidedViewModel(app().container.avoidedRepository) }
+        initializer {
+            ScanViewModel(
+                app().container.scanRepository,
+                app().container.imageStorage,
+                app().container.textRecognizer,
+            )
+        }
     }
 }
 
