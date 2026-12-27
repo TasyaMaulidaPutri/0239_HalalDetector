@@ -28,6 +28,7 @@ object AppViewModelProvider {
         initializer {
             ScanViewModel(
                 app().container.scanRepository,
+                app().container.avoidedRepository,
                 app().container.imageStorage,
                 app().container.textRecognizer,
             )

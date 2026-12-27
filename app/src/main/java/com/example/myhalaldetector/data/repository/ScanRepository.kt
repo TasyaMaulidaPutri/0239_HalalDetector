@@ -23,11 +23,13 @@ class ScanRepository(private val api: ApiService) {
         ocrText: String,
         productName: String,
         brand: String,
+        category: String,
         analysis: AnalyzeResultDto,
     ): Resource<ScanDto> {
         val body = CreateScanRequest(
             productName = productName.trim().ifBlank { null },
             brand = brand.trim().ifBlank { null },
+            category = category.trim().ifBlank { null },
             imagePath = imagePath,
             ocrText = ocrText.trim(),
             details = analysis.ingredients.map {
