@@ -9,6 +9,7 @@ object Validator {
     private val EMAIL = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
     private val INGREDIENT = Regex("^[\\p{L}\\p{M}\\p{N}][\\p{L}\\p{M}\\p{N}\\s.,'()-]*$")
     private val FREE_TEXT = Regex("^[\\p{L}\\p{M}\\p{N}\\s.,:;!?'\"()\\[\\]/%&+=*#@_-]*$")
+    private val PRODUCT_TEXT = Regex("^[\\p{L}\\p{M}\\p{N}][\\p{L}\\p{M}\\p{N}\\s.,'&()/%+-]*$")
 
 
     fun name(value: String): String? = when {
@@ -47,6 +48,20 @@ object Validator {
     fun note(value: String): String? = when {
         value.trim().length > 2000 -> "Catatan maksimal 2000 karakter"
         !FREE_TEXT.matches(value.trim()) -> "Catatan mengandung karakter yang tidak diizinkan (emoji atau simbol seperti < > { })"
+        else -> null
+    }
+
+    fun ocrText(value: String): String? = when {
+        value.isBlank() -> "Teks komposisi tidak boleh kosong"
+        value.trim().length > 5000 -> "Teks komposisi maksimal 5000 karakter"
+        else -> null
+    }
+
+    /** Untuk field opsional seperti nama produk & merek: boleh kosong, tapi kalau diisi harus valid. */
+    fun optionalProductText(value: String, label: String, max: Int): String? = when {
+        value.isBlank() -> null
+        value.trim().length > max -> "$label maksimal $max karakter"
+        !PRODUCT_TEXT.matches(value.trim()) -> "$label hanya boleh berisi huruf, angka, spasi, dan tanda . , ' & ( ) / % + -"
         else -> null
     }
 }
