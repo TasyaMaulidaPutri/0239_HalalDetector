@@ -70,3 +70,23 @@ data class ScanDto(
     @SerializedName("scanned_at") val scannedAt: String?,
     val details: List<ScanDetailDto>?,
 )
+
+
+// ---------- PATCH /scans/{id} & POST /scans/bulk-delete ----------
+
+/** Field null tidak ikut dikirim; string kosong "" berarti field dikosongkan. */
+data class UpdateScanRequest(
+    @SerializedName("product_name") val productName: String? = null,
+    val brand: String? = null,
+    val category: String? = null,
+    val note: String? = null,
+    @SerializedName("is_favorite") val isFavorite: Boolean? = null,
+)
+
+data class BulkDeleteRequest(
+    val ids: List<Int>,
+)
+
+data class BulkDeleteResultDto(
+    val deleted: Int,
+)
