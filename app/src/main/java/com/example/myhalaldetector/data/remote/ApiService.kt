@@ -20,8 +20,11 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 import com.example.myhalaldetector.data.remote.dto.AnalyzeRequest
 import com.example.myhalaldetector.data.remote.dto.AnalyzeResultDto
+import com.example.myhalaldetector.data.remote.dto.BulkDeleteRequest
+import com.example.myhalaldetector.data.remote.dto.BulkDeleteResultDto
 import com.example.myhalaldetector.data.remote.dto.CreateScanRequest
 import com.example.myhalaldetector.data.remote.dto.ScanDto
+import com.example.myhalaldetector.data.remote.dto.UpdateScanRequest
 
 
 /** Daftar endpoint backend Halal Detector (lihat README repo API). */
@@ -69,4 +72,30 @@ interface ApiService {
 
     @POST("scans")
     suspend fun createScan(@Body body: CreateScanRequest): Response<ApiResponse<ScanDto>>
+
+
+    // ---------- Riwayat & Favorit ----------
+    @GET("scans")
+    suspend fun getScans(
+        @Query("search") search: String?,
+        @Query("status") status: String?,
+        @Query("favorite") favorite: Boolean?,
+        @Query("page") page: Int,
+        @Query("limit") limit: Int,
+    ): Response<ApiResponse<List<ScanDto>>>
+
+    @GET("scans/{id}")
+    suspend fun getScan(@Path("id") id: Int): Response<ApiResponse<ScanDto>>
+
+    @PATCH("scans/{id}")
+    suspend fun updateScan(
+        @Path("id") id: Int,
+        @Body body: UpdateScanRequest,
+    ): Response<ApiResponse<ScanDto>>
+
+    @DELETE("scans/{id}")
+    suspend fun deleteScan(@Path("id") id: Int): Response<ApiResponse<Any>>
+
+    @POST("scans/bulk-delete")
+    suspend fun bulkDeleteScans(@Body body: BulkDeleteRequest): Response<ApiResponse<BulkDeleteResultDto>>
 }
