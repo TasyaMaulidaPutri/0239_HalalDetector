@@ -12,6 +12,10 @@ import com.example.myhalaldetector.ui.onboarding.OnboardingViewModel
 import com.example.myhalaldetector.ui.profile.ProfileViewModel
 import com.example.myhalaldetector.ui.scan.ScanViewModel
 import com.example.myhalaldetector.ui.splash.SplashViewModel
+import androidx.lifecycle.createSavedStateHandle
+import com.example.myhalaldetector.ui.favorite.FavoriteViewModel
+import com.example.myhalaldetector.ui.history.HistoryViewModel
+import com.example.myhalaldetector.ui.history.ScanDetailViewModel
 
 /**
  * Factory untuk membuat semua ViewModel beserta dependency-nya.
@@ -31,6 +35,15 @@ object AppViewModelProvider {
                 app().container.avoidedRepository,
                 app().container.imageStorage,
                 app().container.textRecognizer,
+            )
+        }
+        initializer { HistoryViewModel(app().container.historyRepository, app().container.imageStorage) }
+        initializer { FavoriteViewModel(app().container.historyRepository, app().container.imageStorage) }
+        initializer {
+            ScanDetailViewModel(
+                createSavedStateHandle(), // berisi argumen "id" dari rute navigasi
+                app().container.historyRepository,
+                app().container.imageStorage,
             )
         }
     }

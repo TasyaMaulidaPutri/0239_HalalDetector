@@ -18,4 +18,6 @@ object Routes {
     const val PROFILE = "profile"
     // Halaman di luar tab
     const val SCAN = "scan"
+    const val SCAN_DETAIL = "scan_detail/{id}"
+    fun scanDetail(id: Int) = "scan_detail/$id"
 }
