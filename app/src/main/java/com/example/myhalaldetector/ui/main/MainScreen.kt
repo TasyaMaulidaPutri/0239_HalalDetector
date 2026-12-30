@@ -23,12 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.myhalaldetector.ui.avoided.AvoidedScreen
 import com.example.myhalaldetector.ui.components.ComingSoon
+import com.example.myhalaldetector.ui.favorite.FavoriteScreen
+import com.example.myhalaldetector.ui.history.HistoryScreen
+import com.example.myhalaldetector.ui.history.ScanDetailScreen
 import com.example.myhalaldetector.ui.home.HomeScreen
 import com.example.myhalaldetector.ui.navigation.Routes
 import com.example.myhalaldetector.ui.profile.ProfileScreen
@@ -89,11 +94,21 @@ fun MainScreen(onLoggedOut: () -> Unit) {
                 )
             }
             // Menu di bawah ini diisi di tahap berikutnya
-            composable(Routes.HISTORY) { ComingSoon("Riwayat Scan", Icons.Filled.History) }
-            composable(Routes.FAVORITES) { ComingSoon("Favorit", Icons.Filled.Favorite) }
+            composable(Routes.HISTORY) {
+                HistoryScreen(onOpenDetail = { id -> navController.navigate(Routes.scanDetail(id)) })
+            }
+            composable(Routes.FAVORITES) {
+                FavoriteScreen(onOpenDetail = { id -> navController.navigate(Routes.scanDetail(id)) })
+            }
             composable(Routes.AVOIDED) { AvoidedScreen() }
             composable(Routes.PROFILE) { ProfileScreen(onLoggedOut = onLoggedOut) }
             composable(Routes.SCAN) { ScanScreen(onBack = { navController.popBackStack() }) }
+            composable(
+                route = Routes.SCAN_DETAIL,
+                arguments = listOf(navArgument("id") { type = NavType.IntType }),
+            ) {
+                ScanDetailScreen(onBack = { navController.popBackStack() })
+            }
         }
     }
 }
