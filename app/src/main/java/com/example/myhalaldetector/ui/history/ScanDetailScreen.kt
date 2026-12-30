@@ -50,6 +50,8 @@ import com.example.myhalaldetector.ui.favorite.FavoriteNoteDialog
 import com.example.myhalaldetector.ui.scan.ImagePreview
 import com.example.myhalaldetector.ui.theme.StatusSyubhat
 import com.example.myhalaldetector.util.DateFormatter
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Warning
 
 /** Halaman Detail Riwayat (REQ-HIST-3, 4, 5; REQ-FAV-1, 4). */
 @Composable
@@ -261,11 +263,20 @@ private fun DetailIngredientCard(item: ScanDetailDto) {
                 Text("Perlu verifikasi", style = MaterialTheme.typography.labelSmall, color = StatusSyubhat)
             }
             if (item.isAvoided) {
-                Text(
-                    "Bahan dihindari" + (item.avoidReason?.let { ": $it" } ?: ""),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Filled.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        "Bahan dihindari" + (item.avoidReason?.let { ": $it" } ?: ""),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
     }

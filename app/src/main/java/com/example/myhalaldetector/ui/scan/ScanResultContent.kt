@@ -243,13 +243,21 @@ private fun IngredientCard(
             if (item.needsVerification) {
                 Text("Perlu verifikasi", style = MaterialTheme.typography.labelSmall, color = StatusSyubhat)
             }
-            // REQ-SCAN-16: tanda bahan dihindari beserta alasannya
             if (item.isAvoided) {
-                Text(
-                    "Bahan dihindari" + (item.avoidReason?.let { ": $it" } ?: ""),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Filled.Warning,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        "Bahan dihindari" + (item.avoidReason?.let { ": $it" } ?: ""),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
             // REQ-SCAN-18: tambahkan ke daftar Bahan Dihindari
             when {
