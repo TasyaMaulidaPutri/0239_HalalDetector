@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -82,9 +83,10 @@ fun ScanScreen(
     }
 
     // Kamera: hasil foto langsung ditulis ke file yang disiapkan ViewModel
-    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
-        viewModel.onCameraResult(success)
-    }
+    // Kamera CameraX di dalam aplikasi (SRS 4.2)
+    var showCamera by remember { mutableStateOf(false) }
+    BackHandler(enabled = showCamera) { showCamera = false }
+
     // Galeri: photo picker bawaan Android, tidak perlu izin penyimpanan
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onGalleryPicked(uri)
@@ -93,7 +95,7 @@ fun ScanScreen(
     // Selalu cek izin dulu sebelum membuka kamera, agar tidak crash bila izin dicabut
     val openCamera = {
         if (isCameraGranted(context)) {
-            cameraLauncher.launch(viewModel.createCameraTarget())
+            showCamera = true
         } else {
             hasCameraPermission = false
             requestCameraPermission()
@@ -128,6 +130,17 @@ fun ScanScreen(
                 Text("Scan Komposisi", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(12.dp))
+
+            if (showCamera) {
+                CameraCapture(
+                    createOutputFile = viewModel::createCaptureFile,
+                    onCaptured = { success ->
+                        showCamera = false
+                        viewModel.onCameraResult(success)
+                    },
+                    onClose = { showCamera = false },
+                )
+            } else
 
             when (state.step) {
                 ScanStep.PICK -> if (hasCameraPermission) {

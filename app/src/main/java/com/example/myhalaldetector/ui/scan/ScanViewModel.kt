@@ -70,6 +70,13 @@ class ScanViewModel(
         return uri
     }
 
+    /** File tujuan foto dari kamera CameraX di dalam aplikasi. */
+    fun createCaptureFile(): File {
+        val (file, _) = imageStorage.createCameraFile()
+        pendingCameraFile = file
+        return file
+    }
+
     fun onCameraResult(success: Boolean) {
         val file = pendingCameraFile ?: return
         pendingCameraFile = null
